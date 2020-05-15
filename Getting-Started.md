@@ -2,17 +2,22 @@
 
 oTree Markets depends on otree-redwood. Instructions for installing redwood can be found [here](https://otree-redwood.readthedocs.io/en/latest/). After installing redwood, clone this repo into your oTree project folder and install it by adding 'otree_markets' to `INSTALLED_APPS` in `settings.py`.
 
-To use oTree Markets, import its models module into your models.py and subclass `Constants`, `Subsession`, `Group` and `Player`. Set `name_in_url` on `Constants` to the name of your app, and set the `constants` attribute on `Subsession` to `Constants`. For example:
+To use oTree Markets, your `Subsession`, `Group` and `Player` models should subclass the base models in `otree_markets.models` instead of the usual oTree ones. You change the configuration of your market by overriding methods on these base classes. The only required settings are `asset_endowment` and `cash_endowment` on `Player`. These set the initial amount of cash and asset that each player is given.
 
 ```python
+from otree.api import (
+    models, BaseConstants
+)
 from otree_markets import models as markets_models
 
-class Constants(markets_models.Constants):
+class Constants(BaseConstants):
     name_in_url = 'my_market_app'
+    players_per_group = None
+    num_rounds = 1
 
 
 class Subsession(markets_models.Subsession):
-    constants = Constants
+    pass
 
 
 class Group(markets_models.Group):
@@ -20,21 +25,26 @@ class Group(markets_models.Group):
 
 
 class Player(markets_models.Player):
-    pass
+
+    def asset_endowment(self):
+        return 10
+    
+    def cash_endowment(self):
+        return 100
 ```
 
-In `pages.py`, you should import oTree markets' pages module and subclass `BaseMarketsPage` for any page that will have a market on it. For example:
+Your pages should inherit from `otree_markets.pages.BaseMarketPage`:
 
 ```python
-from otree_markets import pages as markets_pages
+from otree_markets.pages import BaseMarketPage
 
-class Market(markets_pages.BaseMarketPage):
+class Market(BaseMarketPage):
     pass
 
 page_sequence = [Market]
 ```
 
-Lastly, use the `trader_state` webcomponent on the frontend to allow your players to communicate with the market. For this component to work correctly, you need to make sure your market templates extend "otree_markets/Page.html". This webcomponent provides methods `enter_order`, `cancel_order` and `accept_order`. These allow players to interact with the market. Additionally, it emits events  `confirm-order-enter`, `confirm-order-cancel` and `confirm-trade` when these events occur in the market. An extremely basic example template:
+Lastly, use the `trader_state` webcomponent on the frontend to allow your players to communicate with the market. For this component to work correctly, you need to make sure your market templates extend "otree_markets/Page.html". This webcomponent provides methods `enter_order`, `cancel_order` and `accept_order`. These allow players to interact with the market. Additionally, it emits events  `confirm-order-enter`, `confirm-order-cancel` and `confirm-trade` when these events occur in the market. A basic proof-of-concept example:
 
 ```django
 {% extends "otree_markets/Page.html" %}
