@@ -1,6 +1,6 @@
 # Getting Started with oTree Markets
 
-oTree Markets depends on otree-redwood. Instructions for installing redwood can be found [here](https://github.com/Leeps-Lab/otree-redwood/wiki). After installing redwood, clone this repo into your oTree project folder and install it by adding 'otree_markets' to `INSTALLED_APPS` in `settings.py`.
+oTree Markets depends on otree-redwood. Instructions for installing redwood can be found [here](https://github.com/Leeps-Lab/otree-redwood/wiki). After installing redwood, clone this repo into your oTree project folder and install it by adding 'otree_markets' to `EXTENSION_APPS` in `settings.py`.
 
 To use oTree Markets, your `Subsession`, `Group` and `Player` models should subclass the base models in `otree_markets.models` instead of the usual oTree ones. You change the configuration of your market by overriding methods on these base classes. The only required settings are `asset_endowment` and `cash_endowment` on `Player`. These set the initial amount of cash and asset that each player is given.
 
@@ -33,6 +33,8 @@ class Player(markets_models.Player):
         return 100
 ```
 
+These models have many other features such as multiple assets and allowing short selling. For a complete description of all available options, check out the [Models API Reference](./Models-API-Reference).
+
 Your pages should inherit from `otree_markets.pages.BaseMarketPage`:
 
 ```python
@@ -44,7 +46,7 @@ class Market(BaseMarketPage):
 page_sequence = [Market]
 ```
 
-Lastly, use the `trader_state` webcomponent on the frontend to allow your players to communicate with the market. For this component to work correctly, you need to make sure your market templates extend "otree_markets/Page.html". This webcomponent provides methods `enter_order`, `cancel_order` and `accept_order`. These allow players to interact with the market. Additionally, it emits events  `confirm-order-enter`, `confirm-order-cancel` and `confirm-trade` when these events occur in the market. A basic proof-of-concept example:
+Lastly, use the `trader-state` webcomponent on the frontend to allow your players to communicate with the market. For this component to work correctly, you need to make sure your market templates extend "otree_markets/Page.html". This webcomponent provides methods `enter_order`, `cancel_order` and `accept_order`. These allow players to interact with the market. Additionally, it emits events  `confirm-order-enter`, `confirm-order-cancel` and `confirm-trade` when these events occur in the market. A basic proof-of-concept example:
 
 ```django
 {% extends "otree_markets/Page.html" %}
@@ -110,3 +112,5 @@ Lastly, use the `trader_state` webcomponent on the frontend to allow your player
 
 {% endblock %}
 ```
+
+The `trader-state` webcomponent is the only frontend component required to use oTree Markets. However, oTree Markets comes with a set of other webcomponents which make the task of building market interfaces much simpler. For a more detailed description of oTree Markets' frontend tools, check out [Creating Market Interfaces](./Creating-Market-Interfaces).
