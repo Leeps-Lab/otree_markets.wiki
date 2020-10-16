@@ -1,6 +1,6 @@
 # Getting Started with oTree Markets
 
-oTree Markets depends on otree-redwood. Instructions for installing redwood can be found [here](https://github.com/Leeps-Lab/otree-redwood/wiki). After installing redwood, clone this repo into your oTree project folder and install it by adding 'otree_markets' to `EXTENSION_APPS` in `settings.py`.
+For instructions on installing oTree Markets, view the [Installation](./installation) page
 
 To use oTree Markets, your `Subsession`, `Group` and `Player` models should subclass the base models in `otree_markets.models` instead of the usual oTree ones. You change the configuration of your market by overriding methods on these base classes. The only required settings are `asset_endowment` and `cash_endowment` on `Player`. These set the initial amount of cash and asset that each player is given.
 
