@@ -118,7 +118,7 @@ This method sends an error message to a specific player. The `pcode` parameter i
 #### Player.settled_assets
 `settled_assets : dict`
 
-This property is a dictionary mapping asset names to this player's current settled amount of that asset. To read about the difference between settled and available holdings, view the [Terminology](../Terminology#settledavailable-holdings) page on this wiki
+This property is a dictionary mapping asset names to this player's current settled amount of that asset. To read about the difference between settled and available holdings, view the [Terminology](./Terminology#settledavailable-holdings) page on this wiki
 
 This property is not technically a dict, it's actually a JSONField. But for all intents and purposes, it can be treated as a dict.
 
