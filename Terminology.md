@@ -1,6 +1,6 @@
 # Terminology
 
-This page gives definitions for some common terms that are used on this wiki.
+This page gives definitions for some terms that are commonly used on this wiki.
 
 ## Settled/Available Holdings
 
@@ -28,4 +28,8 @@ oTree Markets uses these participant codes to identify players in a trading sess
 
 ## Endowment
 
+The endowment is the amount of cash and asset given to each player at the beginning of each round. Endowments are set by overriding [`Player.cash_endowment`](./Models-API-Reference#Playercash_endowment) and [`Player.asset_endowment`](./Models-API-Reference#Playerasset_endowment).
+
 ## Bids and Asks
+
+Bids and asks are orders to buy and orders to sell respectively.
