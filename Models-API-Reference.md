@@ -118,20 +118,75 @@ This method sends an error message to a specific player. The `pcode` parameter i
 #### Player.settled_assets
 `settled_assets : dict`
 
-This property is a dictionary mapping asset names to this player's current settled amount of that asset. To read about the difference between settled and available holdings, view the [Terminology](./Terminology#settledavailable-holdings) page on this wiki
+This property is a dictionary mapping asset names to this player's current settled amount of that asset. To read about the difference between settled and available holdings, view the [Terminology](./Terminology#settledavailable-holdings) page on this wiki. At the end of the round, this property will contain the player's final settled asset holdings.
 
-This property is not technically a dict, it's actually a JSONField. But for all intents and purposes, it can be treated as a dict.
+When playing with a single asset, this property will still be a dictionary, it will just have one entry in it. To get the settled amount of the single asset a player holds, you can use the following snippet:
+```python
+settled_assets = next(player.settled_assets.values())
+```
+
+For completeness this property is not technically a dict, it's actually a JSONField. But for all intents and purposes, it can be treated as a dict.
 
 #### Player.available_assets
+`available_assets : dict`
+
+This property is a dictionary mapping asset names to this player's current available amount of that asset. To read about the difference between settled and available holdings, view the [Terminology](./Terminology#settledavailable-holdings) page on this wiki. At the end of the round, this property will contain the player's final available asset holdings.
+
+When playing with a single asset, this property will still be a dictionary, it will just have one entry in it. To get the available amount of the single asset a player holds, you can use the following snippet:
+```python
+available_assets = next(player.available_assets.values())
+```
+
+For completeness this property is not technically a dict, it's actually a JSONField. But for all intents and purposes, it can be treated as a dict.
 
 #### Player.settled_cash
+`settled_cash: int`
+
+This property is an integer representing this player's current settled cash holdings. To read about the difference between settled and available holdings, view the [Terminology](./Terminology#settledavailable-holdings) page on this wiki. At the end of the round, this property will contain the player's final settled cash holdings.
 
 #### Player.available_cash
+`available_cash: int`
+
+This property is an integer representing this player's current available cash holdings. To read about the difference between settled and available holdings, view the [Terminology](./Terminology#settledavailable-holdings) page on this wiki. At the end of the round, this property will contain the player's final available cash holdings.
 
 ### Methods
 
+#### Player.asset_endowment
+`asset_endowment(self)`
+
+This method must be overridden. It defines each player's initial endowment of each asset. If your experiment is configured for a single asset (i.e. if [`Subsession.asset_names`](#subsessionasset_names) has not been overridden) then this method should return a single int for the player's initial endowment of that asset. If playing with multiple assets, this method should return a dict mapping asset names to the player's initial endowment of that asset.
+
+#### Player.cash_endowment
+`cash_endowment(self)`
+
+This method must be overridden. It defines each player's initial cash endowment. It should return an int representing the player's initial endowment of cash.
+
+#### Player.set_endowments
+`set_endowments(self)`
+
+This method sets a player's initial cash and asset endowments. It does this by setting [`self.settled_assets`](#playersettled_assets) and [`self.available_assets`](#playeravailable_assets) to the result of [`self.asset_endowment()`](#playerasset_endowment), and setting [`self.settled_cash`](#playersettled_cash) and [`self.available_cash`](#playeravailable_cash) to the result of [`self.cash_endowment()`](#playercash_endowment).
+
+You probably won't have any need to override this method.
+
 #### Player.update_holdings_available
+`update_holdings_available(self, order: otree_markets.exchange.base.Order, removed: bool)`
+
+This method handles updating players' available holdings when one of their orders is entered or removed from the market.
+
+The `order` parameter is the order which triggered an update of the player's available holdings. The `removed` parameter is True when `order` is leaving the market and False when when `order` is entering the market.
 
 #### Player.update_holdings_trade
+`update_holdings_trade(self, price: int, volume: int, is_bid: bool, asset_name: str)`
+
+This method handles updating players' settled and available holdings when a trade occurs.
+
+`price` is the price that the trade occurred at. `volume` is the volume of the player's order which was transacted. `is_bid` is True if this player's traded order was a bid and false if it's an ask. `asset_name` is the name of the asset which was traded.
 
 #### Player.check_available
+`check_available(self, is_bid: bool, price: int, volume: int, asset_name: str)`
+
+This method checks whether a player has enough available holdings to enter an order. It does this by comparing the price/volume of the proposed order to the player's available cash and assets. It returns True if the player has enough available holdings to enter the order and False otherwise.
+
+`is_bid` is True if the proposed order is a bid and false if it's an ask. `price` is the price of the proposed order. `volume` is the volume of the proposed order. `asset_name` is the name of the asset that the proposed order is for.
+
+This method may be useful to override for things like allowing short selling. If this method is always made to return True, then players will be allowed to have negative settled and available cash and asset holdings.
