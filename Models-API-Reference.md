@@ -2,6 +2,41 @@
 
 To use oTree Markets, your oTree Models (`Subsession`, `Group` and `Player`) should inherit from the models defined in `otree_markets.models`. These models are responsible for communication between the frontend and the exchange. They have several methods and properties that can be overwritten to control the behaviour of your experiment. A complete reference for these models is given below.
 
+## Table of Contents
+
+* [models.Subsession](#modelsSubsession)
+    * [Methods](#Methods)
+        * [Subsession.asset_names](#Subsessionasset_names)
+        * [Subsession.create_exchanges](#Subsessioncreate_exchanges)
+        * [Subsession.creating_session](#Subsessioncreating_session)
+* [models.Group](#modelsGroup)
+    * [Properties](#Properties)
+        * [Group.exchange_class](#Groupexchange_class)
+        * [Group.exchanges](#Groupexchanges)
+    * [Methods](#Methods)
+        * [Group.get_remaining_time](#Groupget_remaining_time)
+        * [Group.get_player](#Groupget_player)
+        * [Group._on_enter_event](#Group_on_enter_event)
+        * [Group._on_cancel_event](#Group_on_cancel_event)
+        * [Group._on_accept_event](#Group_on_accept_event)
+        * [Group.confirm_enter](#Groupconfirm_enter)
+        * [Group.confirm_trade](#Groupconfirm_trade)
+        * [Group.confirm_cancel](#Groupconfirm_cancel)
+        * [Group._send_error](#Group_send_error)
+* [models.Player](#modelsPlayer)
+    * [Properties](#Properties)
+        * [Player.settled_assets](#Playersettled_assets)
+        * [Player.available_assets](#Playeravailable_assets)
+        * [Player.settled_cash](#Playersettled_cash)
+        * [Player.available_cash](#Playeravailable_cash)
+    * [Methods](#Methods)
+        * [Player.asset_endowment](#Playerasset_endowment)
+        * [Player.cash_endowment](#Playercash_endowment)
+        * [Player.set_endowments](#Playerset_endowments)
+        * [Player.update_holdings_available](#Playerupdate_holdings_available)
+        * [Player.update_holdings_trade](#Playerupdate_holdings_trade)
+        * [Player.check_available](#Playercheck_available)
+
 ## models.Subsession
 
 ### Methods
