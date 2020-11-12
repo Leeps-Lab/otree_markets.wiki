@@ -4,35 +4,92 @@ To use oTree Markets, your oTree Models (`Subsession`, `Group` and `Player`) sho
 
 ## models.Subsession
 
-**Methods:**
+### Methods
 
-* `asset_names(self)`
-    * This method defines the asset names used by your experiment. The default behavior is to trade with only a single asset (named "A"). To enable a multiple-asset trading environment, you should override this method to return a list of strings where each string is the name of an asset being traded. One exchange will be created for each named asset, for each group.
+#### Subsession.asset_names
+`asset_names(self)`
 
-* `create_exchanges(self)`
-    * This method is called when the session is created and is responsible for creating the exchange objects for each named asset. You shouldn't need to overwrite this method, but if you wanted to create extra exchanges for some reason this is where you can do it.
+This method defines the asset names used by your experiment. The default behavior is to trade with only a single asset (named "A"). To enable a multiple-asset trading environment, you should override this method to return a list of strings where each string is the name of an asset being traded. One exchange will be created for each named asset, for each group.
 
-* `creating_session(self)`
-    * This method is built into oTree. It's called when the session is created and is a good place to set up your experiment before it starts. I only include it here to point out that oTree Markets overrides the default oTree method, so if you override `creating_session`, you'll have to make sure to call `super().creating_session()`
+#### Subsession.create_exchanges
+`create_exchanges(self)`
+
+This method is called when the session is created and is responsible for creating the exchange objects for each named asset. You shouldn't need to overwrite this method, but if you wanted to create extra exchanges for some reason this is where you can do it.
+
+#### Subsession.creating_session
+`creating_session(self)`
+
+This method is built into oTree. It's called when the session is created and is a good place to set up your experiment before it starts. I only include it here to point out that oTree Markets overrides the default oTree method, so if you override `creating_session`, you'll have to make sure to call `super().creating_session()`
 
 
 ## models.Group
 
-**Properties:**
+### Properties
 
-* `exchange_class`
-    * This property refers to the class used to instantiate the exchange objects used for trading. By default, it references `otree_markets.exchange.cda_exchange.CDAExchange`. If you want to use a different exchange format, you should subclass `otree_markets.exchange.base.base_exchange` and set `exchange_class` to your subclassed exchange.
+#### Group.exchange_class
 
-* `exchanges`
-    * This property is a Django [Manager](https://docs.djangoproject.com/en/3.1/topics/db/managers/) which references all the exchanges associated with this group. You can use it to query for exchange objects. For example, to get an iterator of all exchange objects you can use `self.exchanges.all()`. Or, to get the exchange object for a specific asset you can use `self.exchanges.get(asset_name='my_asset_name')`. Check the Django docs for a more complete description of how database queries work.
+This property refers to the class used to instantiate the exchange objects used for trading. By default, it references `otree_markets.exchange.cda_exchange.CDAExchange`. If you want to use a different exchange format, you should subclass `otree_markets.exchange.base.base_exchange` and set `exchange_class` to your subclassed exchange.
 
-**Methods:**
+#### Group.exchanges
+This property is a Django [Manager](https://docs.djangoproject.com/en/3.1/topics/db/managers/) which references all the exchanges associated with this group. You can use it to query for exchange objects.
 
-* `get_remaining_time(self)`
-    * This method returns the total amount of time remaining in the session in seconds.
+For example, to get an iterator of all exchange objects you can use `self.exchanges.all()`. Or, to get the exchange object for a specific asset you can use `self.exchanges.get(asset_name='my_asset_name')`. Check the Django docs for a more complete description of how database queries work.
 
-* `get_player(self, pcode)` 
-    * This method takes a participant code and returns the Player object for that participant in this group. This method can be overridden to return `None` for certain participant codes. If None is returned, the system will not attempt to access any Player objects associated with that participant code. This can be useful for trading bots which place orders and make trades, but are not associated with an actual player.
+### Methods
 
-* `_on_enter_event(self, event)`
-    * This method is the entry point for enter messages sent by the frontend. Its parameter `event` is an oTree redwood [Event](https://github.com/Leeps-Lab/otree-redwood/wiki/Output#redwood-event-model). The value of this Event is a dict containing the properties of the entered order. You can see the format of this dict in [message_types.txt](https://github.com/Leeps-Lab/otree_markets/blob/master/message_types.txt). An important point is that this method is called before the order is submitted to the exchange. By default, this method just calls `Player.check_available` to check whether the player has enough cash/asset to submit the order and sends an error if not. If the player can enter the order, it calls `exchange.enter_order` on the appropriate exchange object to enter it. You can override this method to add additional conditions to players
+#### Group.get_remaining_time
+`get_remaining_time(self)`
+
+This method returns the total amount of time remaining in the session in seconds.
+
+#### Group.get_player
+`get_player(self, pcode: str)` 
+
+This method takes a participant code and returns the Player object for that participant in this group.
+
+This method can be overridden to return `None` for certain participant codes. If None is returned, the system will not attempt to access any Player objects associated with that participant code. This can be useful for trading bots which place orders and make trades, but are not associated with an actual player.
+
+#### Group._on_enter_event
+`_on_enter_event(self, event: otree_redwood.models.Event)`
+
+This method is the entry point for enter messages sent by the frontend. Its parameter `event` is an oTree redwood [Event](https://github.com/Leeps-Lab/otree-redwood/wiki/Output#redwood-event-model). The value of this Event is a dict containing the properties of the entered order. You can see the format of this dict in [message_types.txt](https://github.com/Leeps-Lab/otree_markets/blob/master/message_types.txt).
+
+An important point is that this method is called before the order is submitted to the exchange, unlike [`Group.confirm_enter`](#groupconfirm_enter). By default, this method just calls [`Player.check_available`](#playercheck_available) to check whether the player has enough cash/asset to submit the order and sends an error if not. If the player can enter the order, it calls `exchange.enter_order` on the appropriate exchange object to enter it. You can override this method to add additional conditions to players' ability to enter orders. For example, you could limit traders to only trade on certain assets. In this example, you would check whether `event.value['asset_name']` is an allowed asset for that player, and if it isn't then send an error message (with [`self._send_error`](#group_send_error)) and return.
+
+#### Group._on_cancel_event
+`_on_cancel_event(self, event: otree_redwood.models.Event)`
+
+This method is the entry point for cancel messages sent by the frontend. Its parameter `event` is an oTree redwood [Event](https://github.com/Leeps-Lab/otree-redwood/wiki/Output#redwood-event-model). The value of this Event is a dict containing the properties of the canceled order. You can see the format of this dict in [message_types.txt](https://github.com/Leeps-Lab/otree_markets/blob/master/message_types.txt).
+
+This method simply calls the `exchange.cancel_order` with the id of the canceled order. Keep in mind that sending a cancel message for an order that isn't yours will raise an exception, as will attempting to cancel an order that isn't currently active.
+
+#### Group._on_accept_event
+`_on_accept_event(self, event: otree_redwood.models.Event)`
+
+This method is the entry point for immediate accept messages sent by the frontend. Its parameter `event` is an oTree redwood [Event](https://github.com/Leeps-Lab/otree-redwood/wiki/Output#redwood-event-model). The value of this Event is a dict containing the properties of the accepted order. You can see the format of this dict in [message_types.txt](https://github.com/Leeps-Lab/otree_markets/blob/master/message_types.txt).
+
+An immediate accept is an alternate order type where instead of entering a limit order, a player chooses to directly trade with another order on the exchange. This is similar to a market order, except that the order that is traded with isn't necessarily the best bid/ask. This method just calls [`Player.check_available`](#playercheck_available) to check whether the player has enough cash/asset to accept the named order and sends an error if not. If the player can afford the order, it calls `exchange.accept_immediate` to make the trade.
+
+#### Group.confirm_enter
+`confirm_enter(self, order: otree_markets.exchange.base.Order)`
+
+This method is called by the exchange to confirm that an order was entered. It handles updating players available asset/cash holdings and sending enter confirmation messages to the frontend. The format of the enter confirmation message sent by this method can be found in [message_types.txt](https://github.com/Leeps-Lab/otree_markets/blob/master/message_types.txt).
+
+Keep in mind that this method is only called once an order has been successfully entered into the exchange (unlike [`Group._on_enter_event`](#group_on_enter_event). This method should not be used to prevent players from entering orders, only to react to players successfully entering orders. Also keep in mind that if an order is immediately transacted when it hits the exchange, this method will not be called. This includes immediate accept orders and market orders. When this happens, only [`Group.confirm_trade`](#groupconfirm_trade) is called. This method specifically reacts to new limit orders being added to the order book.
+
+#### Group.confirm_trade
+`confirm_trade(self, trade: otree_markets.exchange.base.Trade)`
+
+This method is called by the exchange to confirm that a trade occurred. It handles updating players asset/cash holdings and sending trade confirmation messages to the frontend. The format of the trade confirmation message sent by this method can be found in [message_types.txt](https://github.com/Leeps-Lab/otree_markets/blob/master/message_types.txt).
+
+
+
+#### Group._send_error
+
+## models.Player
+
+### Properties
+
+### Methods
+
+#### Player.check_available
