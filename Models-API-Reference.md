@@ -36,7 +36,21 @@ This property refers to the class used to instantiate the exchange objects used 
 
 This property is a Django [Manager](https://docs.djangoproject.com/en/3.1/topics/db/managers/) which references all the exchanges associated with this group. You can use it to query for exchange objects.
 
-For example, to get an iterator of all exchange objects you can use `self.exchanges.all()`. Or, to get the exchange object for a specific asset you can use `self.exchanges.get(asset_name='my_asset_name')`. Check the Django docs for a more complete description of how database queries work.
+For example, to get an iterator of all exchange objects you can use
+```python
+exchanges = self.exchanges.all()
+```
+
+Or, to get the exchange object for a specific asset you can use
+```python
+exchange = self.exchanges.get(asset_name='my_asset_name')
+```
+
+If you're only using a single asset, you can get the exchange for that asset by calling `get()` with no arguments:
+```python
+exchange = self.exchanges.get()
+```
+Check the Django [docs](https://docs.djangoproject.com/en/3.1/topics/db/queries/) for a more complete description of how database queries work.
 
 ### Methods
 
@@ -104,7 +118,7 @@ This method sends an error message to a specific player. The `pcode` parameter i
 #### Player.settled_assets
 `settled_assets : dict`
 
-This property is a dictionary mapping asset names to
+This property is a dictionary mapping asset names to this player's current settled amount of that asset. To read about the difference between settled and available holdings, view the [Terminology](../Terminology#settledavailable-holdings) page on this wiki
 
 This property is not technically a dict, it's actually a JSONField. But for all intents and purposes, it can be treated as a dict.
 
