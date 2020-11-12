@@ -14,6 +14,7 @@ To use oTree Markets, your oTree Models (`Subsession`, `Group` and `Player`) sho
         * [Group.exchange_class](#Groupexchange_class)
         * [Group.exchanges](#Groupexchanges)
     * [Methods](#Methods)
+        * [Group.period_length](#Groupperiod_length)
         * [Group.get_remaining_time](#Groupget_remaining_time)
         * [Group.get_player](#Groupget_player)
         * [Group._on_enter_event](#Group_on_enter_event)
@@ -88,6 +89,15 @@ exchange = self.exchanges.get()
 Check the Django [docs](https://docs.djangoproject.com/en/3.1/topics/db/queries/) for a more complete description of how database queries work.
 
 ### Methods
+
+#### Group.period_length
+`period_length(self)`
+
+This method sets the length of each trading session. It can be overridden to return a period length in seconds. If not overridden, each period will last indefinitely and will only end when every player leaves the page by clicking the next button or is advanced with the 'Advance slowest user(s)' button on the 'Monitor' tab of the admin page.
+
+**Important:** Do not use oTree's `Page.timeout_seconds` to control the length of trading sessions. Those timeouts start when the player loads the page, not when the trading session actually starts. If you use `Page.timeout_seconds` to control the length of your trading sessions, players may be allowed to trade for drastically different amounts of time. `Group.period_length` ensures that the timer starts when every player in the group has arrived and is ready to trade.
+
+This method is inherited from `otree_redwood.models.Group`. You can read about it [here](https://github.com/Leeps-Lab/otree-redwood/wiki/Groups#basegroup)
 
 #### Group.get_remaining_time
 `get_remaining_time(self)`
