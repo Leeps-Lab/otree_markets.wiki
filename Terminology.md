@@ -33,3 +33,11 @@ The endowment is the amount of cash and asset given to each player at the beginn
 ## Bids and Asks
 
 Bids and asks are orders to buy and orders to sell respectively.
+
+## Making/Taking Orders
+
+"Making" and "taking" describe each order's role in a trade. An order is a making order if it was sitting in the order book when the trade occured. An order is a taking order if it was the order that triggered the trade when it was entered. A trade can have multiple making orders, but it can only have one making order.
+
+For example:
+
+Players A and B enter buy orders into the market. Player C submits a sell order with a low price and enough volume to fill both player A and B's orders. This triggers a trade where player C's order is the taking order and players A and B's orders are the making orders.
