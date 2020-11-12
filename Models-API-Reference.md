@@ -27,10 +27,13 @@ This method is built into oTree. It's called when the session is created and is 
 ### Properties
 
 #### Group.exchange_class
+`exchange_class: otree_markets.exchange.base.BaseExchange`
 
-This property refers to the class used to instantiate the exchange objects used for trading. By default, it references `otree_markets.exchange.cda_exchange.CDAExchange`. If you want to use a different exchange format, you should subclass `otree_markets.exchange.base.base_exchange` and set `exchange_class` to your subclassed exchange.
+This property refers to the class used to instantiate the exchange objects used for trading. By default, it references `otree_markets.exchange.cda_exchange.CDAExchange`. If you want to use a different exchange format, you should subclass `otree_markets.exchange.base.BaseExchange` and set `exchange_class` to your subclassed exchange.
 
 #### Group.exchanges
+`exchanges: django.db.models.Manager`
+
 This property is a Django [Manager](https://docs.djangoproject.com/en/3.1/topics/db/managers/) which references all the exchanges associated with this group. You can use it to query for exchange objects.
 
 For example, to get an iterator of all exchange objects you can use `self.exchanges.all()`. Or, to get the exchange object for a specific asset you can use `self.exchanges.get(asset_name='my_asset_name')`. Check the Django docs for a more complete description of how database queries work.
@@ -73,23 +76,48 @@ An immediate accept is an alternate order type where instead of entering a limit
 #### Group.confirm_enter
 `confirm_enter(self, order: otree_markets.exchange.base.Order)`
 
-This method is called by the exchange to confirm that an order was entered. It handles updating players available asset/cash holdings and sending enter confirmation messages to the frontend. The format of the enter confirmation message sent by this method can be found in [message_types.txt](https://github.com/Leeps-Lab/otree_markets/blob/master/message_types.txt).
+This method is called by the exchange to confirm that an order was entered. It handles updating players available asset/cash holdings (by calling [`Player.update_holdings_available`](#playerupdate_holdings_available)) and sending enter confirmation messages to the frontend. The format of the enter confirmation message sent by this method can be found in [message_types.txt](https://github.com/Leeps-Lab/otree_markets/blob/master/message_types.txt).
 
 Keep in mind that this method is only called once an order has been successfully entered into the exchange (unlike [`Group._on_enter_event`](#group_on_enter_event). This method should not be used to prevent players from entering orders, only to react to players successfully entering orders. Also keep in mind that if an order is immediately transacted when it hits the exchange, this method will not be called. This includes immediate accept orders and market orders. When this happens, only [`Group.confirm_trade`](#groupconfirm_trade) is called. This method specifically reacts to new limit orders being added to the order book.
 
 #### Group.confirm_trade
 `confirm_trade(self, trade: otree_markets.exchange.base.Trade)`
 
-This method is called by the exchange to confirm that a trade occurred. It handles updating players asset/cash holdings and sending trade confirmation messages to the frontend. The format of the trade confirmation message sent by this method can be found in [message_types.txt](https://github.com/Leeps-Lab/otree_markets/blob/master/message_types.txt).
+This method is called by the exchange to confirm that a trade occurred. It handles updating players asset/cash holdings (by calling [`Player.update_holdings_available`](#playerupdate_holdings_available) and [`Player.update_holdings_trade`](#playerupdate_holdings_trade)) and sending trade confirmation messages to the frontend. The format of the trade confirmation message sent by this method can be found in [message_types.txt](https://github.com/Leeps-Lab/otree_markets/blob/master/message_types.txt).
 
+#### Group.confirm_cancel
+`confirm_cancel(self, order: otree_markets.exchange.base.Order)`
 
+This method is called by the exchange to confirm that an order was canceled. It handles updating players available asset/cash holdings (by calling [`Player.update_holdings_available`](#playerupdate_holdings_available)) and sending cancel confirmation messages to the frontend. The format of the cancel confirmation message sent by this method can be found in [message_types.txt](https://github.com/Leeps-Lab/otree_markets/blob/master/message_types.txt).
+
+Keep in mind that this method is called after an order has been successfully canceled by the exchange (unlike [`Group._on_cancel_event`](#group_on_cancel_event)). This method should be used to react to orders being successfully canceled. Also, this method is only called when a player actively cancels their order. I.e. it's called when a player sends a cancel message. This method is not called when an order becomes inactive due to being traded.
 
 #### Group._send_error
+`_send_error(self, pcode: str, message: str)`
+
+This method sends an error message to a specific player. The `pcode` parameter is the participant code of the player who should receive the error message. The `message` parameter is the message that should be delivered.
 
 ## models.Player
 
 ### Properties
 
+#### Player.settled_assets
+`settled_assets : dict`
+
+This property is a dictionary mapping asset names to
+
+This property is not technically a dict, it's actually a JSONField. But for all intents and purposes, it can be treated as a dict.
+
+#### Player.available_assets
+
+#### Player.settled_cash
+
+#### Player.available_cash
+
 ### Methods
+
+#### Player.update_holdings_available
+
+#### Player.update_holdings_trade
 
 #### Player.check_available
