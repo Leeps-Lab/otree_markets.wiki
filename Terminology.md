@@ -18,7 +18,7 @@ Imagine a player endowed with 1000 cash. They have no orders on the market, so t
 
 This process works similarly for assets on the ask side, though only the volume of the order is considered in that case.
 
-If your experiment has enabled short selling (by overriding [`Player.check_available`](./Models-API-Reference#Playercheck_available)), then available holdings becomes essentially meaningless. In this case, you may want to only display settled holdings to your players to reduce confusion.
+If your experiment has enabled short selling (by overriding [`Player.check_available`](./Models-API-Reference#Playercheck_available)), then available holdings become essentially meaningless. In this case, you may want to only display settled holdings to your players to reduce confusion.
 
 ## Participant Code
 
@@ -32,7 +32,7 @@ The endowment is the amount of cash and asset given to each player at the beginn
 
 ## Bids and Asks
 
-Bids and asks are orders to buy and orders to sell respectively.
+A bid is an order to buy (trade cash for asset). An ask is an order to sell (trade asset for cash).
 
 ## Making/Taking Orders
 
@@ -41,3 +41,13 @@ Bids and asks are orders to buy and orders to sell respectively.
 For example:
 
 Players A and B enter buy orders into the market. Player C submits a sell order with a low price and enough volume to fill both player A and B's orders. This triggers a trade where player C's order is the taking order and players A and B's orders are the making orders.
+
+## Frontend/Backend
+
+The "frontend" and "backend" describe the two halves of an experiment. They're responsible for interfacing with the player and maintaining the experiment state respectively.
+
+The frontend is the graphical interface that the player uses to interact with your experiment. This is written in HTML and Javascript. In a typical oTree experiment, your experiment's entire frontend is contained in the `templates` folder. A template describes the way a page should look and behave when it's shown to the player. oTree Markets also uses these templates, but with additional "static files" that allow these pages to be much more complex. For more information on the layout and design of frontends in oTree Markets, check out the [Creating Market Interfaces](./Creating-Market-Interfaces) page.
+
+The backend is the part of the experiment that's responsible for maintaining and updating the experiment's state and delivering information to the frontend. This is written in Python. In oTree, your experiment's backend is mostly contained in `models.py` and `pages.py`. The backend is where you specify how your experiment behaves, as well as where you configure your experiment and produce output.
+
+In standard oTree, the backend and frontend can only communicate in a limited way. The backend can pass information to the frontend when the page initially loads, and can collect information back when the player finishes with the page. There's no way for the two to communicate while the player is playing. This type of realtime communication is required for market experiments, so oTree Markets uses LEEPS' [otree-redwood](https://github.com/Leeps-Lab/otree-redwood) to add this functionality.
