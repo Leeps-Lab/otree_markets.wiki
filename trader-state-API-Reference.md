@@ -48,7 +48,7 @@ For an explanation of the "making" and "taking" order fields on trade, see the [
     asset_name: `string`,  // the name of the asset this trade occurred with
     taking_order: `order`, // an order object representing the taking order for this trade
     making_orders: [       // a list of order objects representing the making orders for this trade
-        `order`,
+        `Order`,
         ...
     ]
 }
