@@ -1,5 +1,7 @@
 # Getting Started with oTree Markets
 
+Before starting with oTree Markets, you should ensure you have a solid understanding of oTree's core concepts. In particular, understanding oTree's Model hierarchy (Session, Subsession, Group, Player, Participant) will make things much easier. Check out the oTree [docs](https://otree.readthedocs.io/en/latest/conceptual_overview.html#conceptual-overview) for more information.
+
 For instructions on installing oTree Markets, view the [Installation](./installation) page
 
 To use oTree Markets, your `Subsession`, `Group` and `Player` models should subclass the base models in `otree_markets.models` instead of the usual oTree ones. You change the configuration of your market by overriding methods on these base classes. The only required settings are `asset_endowment` and `cash_endowment` on `Player`. These set the initial amount of cash and asset that each player is given.
