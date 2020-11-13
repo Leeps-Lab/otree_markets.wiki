@@ -12,6 +12,6 @@ For example if you'd like players to be able to specify prices to the thousandth
 
 ## Page Timeouts
 
-When using oTree Markets, you should never set oTree's `Page.timeout_seconds` on a trading page. You should instead use `otree_markets.models.Group.timeout_seconds`. This is because `Page.timeout_seconds` starts its timer as soon as the page loads. `Group.timeout_seconds` instead starts the timer when all traders have arrived and are ready for trading. Using `Group.timeout_seconds` ensures every player is allowed to trade for the same amount of time.
+When using oTree Markets, you should never set oTree's `Page.timeout_seconds` on a trading page. You should instead use [`Group.period_length`](./Models-API-Reference#Groupperiod_length). This is because `Page.timeout_seconds` starts its timer as soon as the page loads. `Group.timeout_seconds` instead starts the timer when all traders have arrived and are ready for trading. Using `Group.timeout_seconds` ensures every player is allowed to trade for the same amount of time.
 
-If you'd like players to see how much time is remaining in the trading session, you can use the `timeRemaining` property of the `trader-state` webcomponent.
+If you'd like players to see how much time is remaining in the trading session, you can use the [`timeRemaining`](./trader-state-API-Reference#timeRemaining) property of the `trader-state` webcomponent.
