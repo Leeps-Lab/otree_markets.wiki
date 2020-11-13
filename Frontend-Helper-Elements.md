@@ -1,5 +1,7 @@
 # Frontend Helper Elements
 
+This page is very incomplete! Check back soon for a complete reference
+
 While oTree Markets does a lot to simplify the process of creating market interfaces, if you're looking for anything more specialized than the basic single- or multi-asset sample experiments you'll have to write a bit of HTML/Javascript. Most of the work has already been done though, you'll just have to know enough to layout and plumb together some pre-made components. This page lists all of the helper components that come included and explains how to use them.
 
 These helper elements are Polymer.js webcomponents which can be easily dropped into any HTML page. While it's definitely not necessary to use Polymer.js to build your interface,  its data binding features may make some parts of the interface construction process easier. To learn more about Polymer, check out its docs [here](https://polymer-library.polymer-project.org/3.0/docs/devguide/feature-overview).
