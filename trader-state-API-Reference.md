@@ -2,6 +2,29 @@
 
 The `trader-state` webcomponent is the main frontend interface to the market. It allows players to enter orders, cancel orders and directly accept others' orders. It also emits events with information about entered orders, trades and errors. Additionally, it stores information about player's current state, as well as the state of the trading session as a whole. A reference for `trader-state`'s properties, methods and events is provided below.
 
+## Table of Contents
+
+* [Order and Trade Data Structures](#Order-and-Trade-Data-Structures)
+* [Properties](#Properties)
+    * [bids](#bids)
+    * [asks](#asks)
+    * [trades](#trades)
+    * [settledAssetsDict](#settledAssetsDict)
+    * [availableAssetsDict](#availableAssetsDict)
+    * [settledAssets](#settledAssets)
+    * [settledCash](#settledCash)
+    * [availableCash](#availableCash)
+    * [timeRemaining](#timeRemaining)
+* [Methods](#Methods)
+    * [enter_order](#enter_order)
+    * [cancel_order](#cancel_order)
+    * [accept_order](#accept_order)
+* [Events](#Events)
+    * [confirm-order-entered](#confirm-order-entered)
+    * [confirm-order-canceled](#confirm-order-canceled)
+    * [confirm-trade](#confirm-trade)
+    * [error](#error)
+
 ## Order and Trade Data Structures
 
 Orders and trades are stored in Javascript objects with the following structures. The notation for this section is that a value in \`backticks\` is a type. The ":=" means "is defined as". You can read this as "the Order/Trade type is defined as an object with these keys of these types".
@@ -34,54 +57,54 @@ For an explanation of the "making" and "taking" order fields on trade, see the [
 ## Properties
 
 ### bids
-`bids: Array`
+``bids: `Array` ``
 
 This property is a list of Order objects representing all the currently active bids on the market. This array is sorted by the each order's priority. That is, it's sorted by descending price, then by ascending timestamp.
 
 ### asks
-`asks: Array`
+``asks: `Array` ``
 
 This property is a list of Order objects representing all the currently active asks on the market. This array is sorted by the each order's priority. That is, it's sorted by ascending price, then by ascending timestamp.
 
 ### trades
-`trades: Array`
+``trades: `Array` ``
 
 This property is a list of Trade objects representing all the trades which have occurred in the current round of trading. This array is sorted by ascending timestamp.
 
 ### settledAssetsDict
-`settledAssetsDict: Object`
+``settledAssetsDict: `Object` ``
 
 This property is an object mapping asset names to the current player's settled asset holdings. For a description of the distinction between settled and available holdings, see the [Terminology](./Terminology#settledavailable-holdings) page of this wiki.
 
 ### availableAssetsDict
-`availableAssetsDict: Object`
+``availableAssetsDict: `Object` ``
 
 This property is an object mapping asset names to the current player's available asset holdings. For a description of the distinction between settled and available holdings, see the [Terminology](./Terminology#settledavailable-holdings) page of this wiki.
 
 ### settledAssets
-`settledAssets: Number`
+``settledAssets: `Number` ``
 
 This property is only defined when oTree markets is configured for a single asset. When trading a single asset, this property contains the current player's holdings of that one asset. For a description of the distinction between settled and available holdings, see the [Terminology](./Terminology#settledavailable-holdings) page of this wiki.
 
 ### settledCash
-`settledCash: Number`
+``settledCash: `Number` ``
 
 This property contains the current player's settled cash holdings. For a description of the distinction between settled and available holdings, see the [Terminology](./Terminology#settledavailable-holdings) page of this wiki.
 
 ### availableCash
-`availableCash: Number`
+``availableCash: `Number` ``
 
 This property contains the current player's available cash holdings. For a description of the distinction between settled and available holdings, see the [Terminology](./Terminology#settledavailable-holdings) page of this wiki.
 
 ### timeRemaining
-`timeRemaining: Number`
+``timeRemaining: `Number` ``
 
 This property contains the number of seconds remaining in the round, rounded to the nearest second. Once the round starts, this number is updated once a second.
 
 ## Methods
 
 ### enter_order
-`enter_order(price: Number, volume: Number, is_bid: Boolean, asset_name: String)`
+``enter_order(price: `Number`, volume: `Number`, is_bid: `Boolean`, asset_name: `String`)``
 
 This method allows the current player to submit an order to the market. `price` is the price of the proposed order. `volume` is the volume of the proposed order. `is_bid` is true if the proposed order is a bid and false if it's an ask. `asset_name` is the name of the asset that the proposed order is for.
 
@@ -92,7 +115,7 @@ Price and volume should always be integers. See the [Gotchas](./Gotchas#integer-
 Calling this method does not guarantee that an order is successfully entered. The order may be rejected by the backend for some reason. To react to an order being successfully entered, you should use the [confirm-order-entered](#confirm-order-entered) event.
 
 ### cancel_order
-`cancel_order(order: Order)`
+``cancel_order(order: `Order`)``
 
 This method sends cancel request to the backend. The parameter `order` is an Order object representing the order that is to be canceled.
 
@@ -101,7 +124,7 @@ When canceling orders, make sure the player that is requesting the cancel is the
 Calling this method does not guarantee that the order is successfully canceled. To react to an order being successfully canceled, you should use the [confirm-order-canceled](#confirm-order-canceled) event.
 
 ### accept_order
-`accept_order(order: Order)`
+``accept_order(order: `Order`)``
 
 This method sends an immediate accept message to the backend. The parameter `order` is an Order object representing the order that the player would like to accept.
 
@@ -124,21 +147,33 @@ trader_state.addEventListener('confirm-order-entered', function(event) {
 ```
 
 ### confirm-order-entered
-``event.detail = `Order` ``
+```
+event.type = "confirm-order-entered"
+event.detail = `Order`
+```
 
 This event signifies an order being accepted by the exchange. The detail field of this event is an Order object representing the order which was entered.
 
 ### confirm-order-canceled
-``event.detail = `Order` ``
+```
+event.type = "confirm-order-canceled"
+event.detail = `Order`
+```
 
 This event signifies an order being successfully canceled. The detail field of this event is an Order object representing the order which was canceled.
 
 ### confirm-trade
-``event.detail = `Trade` ``
+```
+event.type = "confirm-trade"
+event.detail = `Trade` 
+```
 
 This event signifies a trade occurring. The detail field of this event is a Trade object representing the trade which just occurred.
 
 ### error
-``event.detail = `String` ``
+```
+event.type = "error"
+event.detail = `String`
+```
 
 This event is emitted when the backend sends an error message to this player. The detail field of this event is the text of the error message.
