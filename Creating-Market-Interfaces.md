@@ -84,7 +84,7 @@ Keep in mind that anything we include from our static files (like `my_static_fil
 
 Now that we have a grip on using static files to add Javascript to our experiment, we can take a look at the way oTree Markets' frontend elements are constructed.
 
-All of the frontend components for oTree Markets are built using a library called [Polymer.js](https://polymer-library.polymer-project.org/3.0/docs/about_30). This library is a framework that allows us to neatly bundle Javascript and HTML into single-purpose components. It isn't required to use Polymer to build your frontend, but some of its features make the process of handling and updating market data much simpler. We won't go into too much detail about Polymer here, so if you'd like to use it you should take a look at the docs before starting.
+All of the frontend components for oTree Markets are built using a library called [Polymer.js](https://polymer-library.polymer-project.org/3.0/docs/about_30). This library is a framework that allows us to neatly bundle Javascript and HTML into single-purpose components. It isn't required to use Polymer to build your frontend, but some of its features make the process of handling and updating market data much simpler. We won't go into detail about Polymer here, so if you'd like to use it you should take a look at the docs before starting.
 
 Polymer is included with otree-redwood, which is one of oTree Markets' requirements. You can import Polymer into a Javascript file with the following expression:
 ```javascript
@@ -120,7 +120,7 @@ Assuming this file is called `my_polymer_component.js` and is included in your e
 {% endblock %}
 
 {% block scripts %}
-    <script src="/static/my_experiment/my_polymer_component.js"></script>
+    <script type="module" src="/static/my_experiment/my_polymer_component.js"></script>
 {% endblock %}
 
 {% block content %}
@@ -134,4 +134,102 @@ Assuming this file is called `my_polymer_component.js` and is included in your e
 
 If you run this, you should see the text "Hello World!" displayed above the next button on your page.
 
-## trader-state
+## Using oTree Markets Builtin Components
+
+oTree Markets comes with several pre-built Polymer components that you can use to create interfaces, the most important of which is the [`trader-state`](./trader-state-API-Reference) component. You can find a reference for all the other frontend components [here](./Frontend-Helper-Elements).
+
+If you're using Polymer to create your frontend, the helper elements should be essentially plug-and-play, though you'll have to do all the layout and CSS yourself. As an example, we'll look at how to use Polymer's [data binding](https://polymer-library.polymer-project.org/3.0/docs/devguide/data-binding) facilities to connect the [`order-list`](./Frontend-Helper-Elements#order-list) component to `trader-state`.
+
+```javascript
+// my_polymer_component.js
+
+import { html, PolymerElement } from '/static/otree-redwood/node_modules/@polymer/polymer/polymer-element.js';
+
+import '/static/otree_markets/trader_state.js';
+import '/static/otree_markets/order_list.js';
+
+class MyPolymerComponent extends PolymerElement {
+
+    static get properties() {
+        return {
+            bids: Array,
+            asks: Array,
+        };
+    }
+
+    static get template() {
+        return html`
+            <trader-state bids="{{ bids }}" asks="{{ asks }}">
+            </trader-state>
+
+            <order-list orders="[[ bids ]]"></order-list>
+            <order-list orders="[[ asks ]]"></order-list>
+        `;
+    }
+}
+
+window.customElements.define('my-polymer-component', MyPolymerComponent);
+```
+
+This component can be included in your template in the following way. Again assume this component is located in `static/my_experiment/my_polymer_component.js`.
+```django
+<!-- MyPage.html -->
+
+{% extends "otree_markets/Page.html" %}
+{% load otree static %}
+
+{% block title %}
+    Page title
+{% endblock %}
+
+{% block scripts %}
+    <script type="module" src="/static/my_experiment/my_polymer_component.js"></script>
+{% endblock %}
+
+{% block content %}
+
+    <my-polymer-component></my-polymer-component>
+
+{% endblock %}
+```
+
+This is very similar to the previous template, the only differences are that it extends `otree_markets/Page.html` instead of `global/Page.html`, and we've removed the next button. Extending `otree_markets/Page.html` is required for `trader-state` to work correctly, and the next button is remove because page advancing is automatically handled by oTree Markets (assuming you set [`Group.period_length`](Models-API-Reference#Groupperiod_length)
+
+If you actually run this, it probably won't look very good because it's lacking any kind of layout. But hopefully it illustrates the core steps required to use these components.
+
+First we import Polymer, the `trader-state` and `order-list` components:
+```javascript
+import { html, PolymerElement } from '/static/otree-redwood/node_modules/@polymer/polymer/polymer-element.js';
+
+import '/static/otree_markets/trader_state.js';
+import '/static/otree_markets/order_list.js';
+```
+
+Then we create two Array properties on our Polymer component to store the current sets of bids and asks. When we bind these properties to `trader-state`, they'll automatically be updated whenever a new order is added to the book.
+```javascript
+static get properties() {
+    return {
+        bids: Array,
+        asks: Array,
+    };
+}
+```
+
+In our template, we include `trader-state` and use two-way bindings to connect `trader-state`'s `bid` and `ask` properties to our component's `bid` and `ask` properties:
+
+```html
+<trader-state bids="{{ bids }}" asks="{{ asks }}">
+</trader-state>
+```
+
+Below this, we create two `order-list` components and use one-way bindings to attach our component's `bid` and `ask` properties to them:
+```html
+<order-list orders="[[ bids ]]"></order-list>
+<order-list orders="[[ asks ]]"></order-list>
+```
+
+## Further Reading
+
+If you're looking to create your own interface, it'll probably be illuminative to look at how our [example experiments](./Examples) are designed. These are complete examples, with many of the components included and actual layouts.
+
+Again, it's likely that the experiment you're building will be somewhat similar to one of the example experiments. It's a good idea to use one of them as a starting point to save yourself some trouble.
