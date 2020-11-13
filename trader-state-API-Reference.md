@@ -113,11 +113,32 @@ Calling this method does not guarantee that the named order is successfully trad
 
 These are Javascript events that represent different events occurring in the market. These events can be caught with `addEventListener`. The information that each event is communicating is stored in the event's `detail` field.
 
+The following Javascript snippet calls `console.log` on Order objects created by `trader-state` when a `confirm-order-entered` event occurs. It assumes the `trader-state` webcomponent is included in the page and has `id="trader_state"`
+
+```javascript
+const trader_state = getElementById('trader_state');
+trader_state.addEventListener('confirm-order-entered', function(event) {
+    const entered_order = event.detail;
+    console.log(entered_order);
+});
+```
+
 ### confirm-order-entered
-`event.detail = \`Order\``
+``event.detail = `Order` ``
+
+This event signifies an order being accepted by the exchange. The detail field of this event is an Order object representing the order which was entered.
 
 ### confirm-order-canceled
+``event.detail = `Order` ``
+
+This event signifies an order being successfully canceled. The detail field of this event is an Order object representing the order which was canceled.
 
 ### confirm-trade
+``event.detail = `Trade` ``
+
+This event signifies a trade occurring. The detail field of this event is a Trade object representing the trade which just occurred.
 
 ### error
+``event.detail = `String` ``
+
+This event is emitted when the backend sends an error message to this player. The detail field of this event is the text of the error message.
