@@ -4,6 +4,7 @@ The `trader-state` webcomponent is the main frontend interface to the market. It
 
 ## Table of Contents
 
+* [Importing trader-state](#importing-trader-state)
 * [Order and Trade Data Structures](#Order-and-Trade-Data-Structures)
 * [Properties](#Properties)
     * [bids](#bids)
@@ -24,6 +25,23 @@ The `trader-state` webcomponent is the main frontend interface to the market. It
     * [confirm-order-canceled](#confirm-order-canceled)
     * [confirm-trade](#confirm-trade)
     * [error](#error)
+
+## Importing trader-state
+
+The `trader-state` component can be found at the following path:
+```
+/static/otree_markets/trader_state.js
+```
+
+You can import it directly into your template with this script tag:
+```html
+<script type="module" src="/static/otree_markets/trader_state.js"></script>
+```
+
+You can import it into a Polymer component with this import statement:
+```javascript
+import '/static/otree_markets/trader_state.js';
+```
 
 ## Order and Trade Data Structures
 
