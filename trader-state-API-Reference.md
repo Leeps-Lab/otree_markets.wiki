@@ -21,8 +21,8 @@ The `trader-state` webcomponent is the main frontend interface to the market. It
     * [cancel_order](#cancel_order)
     * [accept_order](#accept_order)
 * [Events](#Events)
-    * [confirm-order-entered](#confirm-order-entered)
-    * [confirm-order-canceled](#confirm-order-canceled)
+    * [confirm-order-enter](#confirm-order-enter)
+    * [confirm-order-cancel](#confirm-order-cancel)
     * [confirm-trade](#confirm-trade)
     * [error](#error)
 
