@@ -164,17 +164,17 @@ trader_state.addEventListener('confirm-order-entered', function(event) {
 });
 ```
 
-### confirm-order-entered
+### confirm-order-enter
 ```
-event.type = "confirm-order-entered"
+event.type = "confirm-order-enter"
 event.detail = `Order`
 ```
 
 This event signifies an order being accepted by the exchange. The detail field of this event is an Order object representing the order which was entered.
 
-### confirm-order-canceled
+### confirm-order-cancel
 ```
-event.type = "confirm-order-canceled"
+event.type = "confirm-order-cancel"
 event.detail = `Order`
 ```
 
