@@ -1,6 +1,8 @@
 # Installing oTree Markets
 
-oTree markets is developed and tested on the latest version of oTree (3.2.4 at the time of writing) and Python 3.8, though 3.7 also works. Before starting installation, ensure you have the correct version of Python installed. You can check with `python3 --version`.
+oTree markets is developed and tested for the older, Django-based version of oTree. That is, not oTree lite. Any oTree with a version number of 3.x should work, version numbers of 5.x or greater will not work. The instructions below show how to install an appropriate version of oTree.
+
+oTree Markets is tested with Python 3.8. It may work with other versions as well but that's the one I use. Before starting installation, ensure you have a recent version of Python 3 installed. You can check with `python3 --version`.
 
 1. (Optional) Create and activate a python virtual environment to manage oTree's python dependencies:
 
@@ -14,7 +16,7 @@ Virtual environments allow you to isolate your project's dependencies from your 
 2. Use pip to install otree and otree-redwood:
 
 ```bash
-pip install otree otree-redwood
+pip install 'otree<5' otree-redwood
 ```
 
 3. Start a new oTree project:
